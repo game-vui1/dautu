@@ -3,84 +3,360 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Wallet</title>
+<title>💰 InvestPro — Đầu tư thông minh</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-  body{background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;
-       display:flex;justify-content:center;align-items:center;padding:20px}
-  .card{background:#fff;border-radius:14px;padding:32px;width:100%;max-width:460px;
-        box-shadow:0 20px 50px rgba(0,0,0,.25)}
-  h1,h2{color:#333;margin-bottom:20px;text-align:center}
-  input,button{width:100%;padding:12px;margin-bottom:12px;border-radius:8px;
-               border:1px solid #ddd;font-size:15px}
-  input:focus{outline:2px solid #667eea;border-color:transparent}
-  button{background:#667eea;color:#fff;border:none;cursor:pointer;font-weight:600}
-  button:hover{background:#5568d3}
-  button.withdraw{background:#e53e3e}button.withdraw:hover{background:#c53030}
-  button.secondary{background:#718096}
-  .link{text-align:center;margin-top:12px;font-size:14px}
-  .link a{color:#667eea;text-decoration:none;cursor:pointer}
-  .msg{padding:10px;border-radius:8px;margin-bottom:12px;font-size:14px}
-  .msg.error{background:#fed7d7;color:#c53030}
-  .msg.success{background:#c6f6d5;color:#276749}
-  .balance{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;
-           padding:20px;border-radius:12px;text-align:center;margin-bottom:20px}
-  .balance small{opacity:.85}
-  .balance .amount{font-size:30px;font-weight:700;margin-top:6px}
-  .tx{max-height:220px;overflow-y:auto;margin-top:16px}
-  .tx-item{display:flex;justify-content:space-between;padding:10px;
-           border-bottom:1px solid #eee;font-size:14px}
-  .tx-item.deposit span:last-child{color:#276749;font-weight:600}
-  .tx-item.withdraw span:last-child{color:#c53030;font-weight:600}
-  .hidden{display:none}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  :root{
+    --bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;
+    --primary:#3b82f6;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--purple:#8b5cf6;
+  }
+  body{background:var(--bg);color:var(--text);min-height:100vh}
+
+  /* AUTH */
+  .auth-wrap{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;
+    background:radial-gradient(circle at 20% 20%,rgba(59,130,246,.15),transparent 50%),
+               radial-gradient(circle at 80% 80%,rgba(139,92,246,.15),transparent 50%)}
+  .auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px;
+    width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .logo{text-align:center;font-size:32px;font-weight:800;margin-bottom:8px;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .subtitle{text-align:center;color:var(--muted);font-size:14px;margin-bottom:28px}
+  .auth-card h2{font-size:20px;margin-bottom:20px;text-align:center}
+  .form-group{margin-bottom:14px}
+  .form-group label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select,textarea{width:100%;padding:12px 14px;background:#0f172a;border:1px solid var(--border);
+    border-radius:10px;color:var(--text);font-size:15px;transition:.2s;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  textarea{resize:vertical;min-height:60px}
+  .btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:600;
+    cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-primary{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,130,246,.4)}
+  .btn-success{background:var(--success);color:#fff}
+  .btn-success:hover{background:#059669}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-danger:hover{background:#dc2626}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .btn-ghost:hover{background:#334155}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+  .link{text-align:center;margin-top:16px;font-size:14px;color:var(--muted)}
+  .link a{color:var(--primary);text-decoration:none;cursor:pointer;font-weight:600}
+  .msg{padding:12px;border-radius:10px;margin-bottom:14px;font-size:14px}
+  .msg.error{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+  .msg.success{background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.3)}
+
+  /* APP */
+  .app{display:none;min-height:100vh}
+  .app.active{display:block}
+  .header{background:var(--card);border-bottom:1px solid var(--border);padding:16px 24px;
+    display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+  .header .brand{font-size:20px;font-weight:800;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .header .user{display:flex;align-items:center;gap:12px;font-size:14px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .admin-badge{background:var(--warning);color:#000;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+  .container{max-width:1100px;margin:0 auto;padding:24px}
+  .tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--border);overflow-x:auto}
+  .tab{padding:12px 20px;background:none;border:none;color:var(--muted);font-size:14px;font-weight:600;
+    cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.2s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6)}
+  .stat-card.profit::before{background:linear-gradient(90deg,#10b981,#34d399)}
+  .stat-card.invest::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+  .stat-card.active::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+  .stat-label{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .stat-value{font-size:24px;font-weight:800}
+  .stat-card.profit .stat-value{color:#10b981}
+  .stat-card.invest .stat-value{color:#f59e0b}
+
+  /* PLANS */
+  .plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .plan-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;
+    transition:.2s;cursor:pointer}
+  .plan-card:hover{transform:translateY(-4px);border-color:var(--primary);box-shadow:0 12px 30px rgba(59,130,246,.2)}
+  .plan-icon{font-size:36px;margin-bottom:12px}
+  .plan-name{font-size:18px;font-weight:700;margin-bottom:4px}
+  .plan-rate{font-size:28px;font-weight:800;color:var(--success);margin:12px 0}
+  .plan-rate small{font-size:14px;color:var(--muted);font-weight:400}
+  .plan-meta{font-size:13px;color:var(--muted);line-height:1.8;margin:12px 0}
+  .plan-meta div{display:flex;justify-content:space-between}
+
+  /* CARDS */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase}
+  .badge.pending{background:rgba(245,158,11,.15);color:#fbbf24}
+  .badge.approved{background:rgba(16,185,129,.15);color:#6ee7b7}
+  .badge.rejected{background:rgba(239,68,68,.15);color:#fca5a5}
+  .badge.active{background:rgba(16,185,129,.15);color:#6ee7b7}
+  .badge.completed{background:rgba(148,163,184,.15);color:var(--muted)}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-size:13px}
+  .info-grid div span{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+  .info-grid div b{font-size:14px}
+  .actions-row{display:flex;gap:8px;margin-top:14px}
+  .actions-row .btn{flex:1;padding:10px;font-size:13px}
+
+  /* TX */
+  .tx-list{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .tx-item{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;
+    border-bottom:1px solid var(--border);font-size:14px}
+  .tx-item:last-child{border-bottom:none}
+  .tx-left{display:flex;align-items:center;gap:12px}
+  .tx-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;background:#0f172a}
+  .tx-info b{display:block;font-size:14px;margin-bottom:2px}
+  .tx-info span{font-size:12px;color:var(--muted)}
+  .tx-amount{font-weight:700;font-size:15px;white-space:nowrap}
+  .tx-amount.positive{color:#10b981}
+  .tx-amount.negative{color:#ef4444}
+
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;justify-content:center;
+    align-items:center;padding:20px;z-index:100;overflow-y:auto}
+  .modal-bg.active{display:flex}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;
+    width:100%;max-width:440px;margin:auto}
+  .modal h3{margin-bottom:16px;font-size:18px}
+  .modal .actions{display:flex;gap:10px;margin-top:16px}
+  .qr-box{background:#fff;padding:16px;border-radius:12px;text-align:center;margin:16px 0}
+  .qr-box img{width:100%;max-width:280px;border-radius:8px}
+  .bank-info{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:12px}
+  .bank-info .row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px}
+  .bank-info .row span{color:var(--muted)}
+  .bank-info .row b{color:var(--text)}
+
+  .empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+  .section-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .hidden{display:none!important}
+  .filter-tabs{display:flex;gap:8px;margin-bottom:16px}
+  .filter-tab{padding:8px 16px;background:var(--card);border:1px solid var(--border);
+    border-radius:8px;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600}
+  .filter-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  @media(max-width:600px){
+    .header{padding:12px 16px}
+    .container{padding:16px}
+    .stat-value{font-size:20px}
+  }
 </style>
 </head>
 <body>
-<div class="card">
 
-  <div id="view-login">
+<!-- ================= AUTH ================= -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-card" id="view-login">
+    <div class="logo">💰 InvestPro</div>
+    <div class="subtitle">Đầu tư thông minh — Lợi nhuận bền vững</div>
     <h2>Đăng nhập</h2>
     <div id="login-msg"></div>
-    <input id="login-user" placeholder="Username">
-    <input id="login-pass" type="password" placeholder="Mật khẩu">
-    <button onclick="login()">Đăng nhập</button>
-    <p class="link">Chưa có tài khoản? <a onclick="show('register')">Đăng ký</a></p>
-  </div>
-
-  <div id="view-register" class="hidden">
-    <h2>Đăng ký</h2>
-    <div id="reg-msg"></div>
-    <input id="reg-user" placeholder="Username (>= 3 ký tự)">
-    <input id="reg-pass" type="password" placeholder="Mật khẩu (>= 6 ký tự)">
-    <button onclick="register()">Đăng ký</button>
-    <p class="link">Đã có tài khoản? <a onclick="show('login')">Đăng nhập</a></p>
-  </div>
-
-  <div id="view-dash" class="hidden">
-    <h2>Xin chào, <span id="uname"></span></h2>
-    <div class="balance">
-      <small>Số dư hiện tại</small>
-      <div class="amount" id="balance">0 ₫</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input id="login-user" placeholder="Nhập username">
     </div>
-    <div id="dash-msg"></div>
-    <input id="amount" type="number" placeholder="Nhập số tiền (VNĐ)">
-    <button onclick="deposit()">💰 Nạp tiền</button>
-    <button class="withdraw" onclick="withdraw()">💸 Rút tiền</button>
-    <button class="secondary" onclick="logout()">Đăng xuất</button>
-    <div class="tx" id="tx-list"></div>
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input id="login-pass" type="password" placeholder="Nhập mật khẩu">
+    </div>
+    <button class="btn btn-primary" onclick="login()">🔓 Đăng nhập</button>
+    <p class="link">Chưa có tài khoản? <a onclick="showAuth('register')">Đăng ký ngay</a></p>
   </div>
 
+  <div class="auth-card hidden" id="view-register">
+    <div class="logo">💰 InvestPro</div>
+    <div class="subtitle">Bắt đầu hành trình đầu tư của bạn</div>
+    <h2>Tạo tài khoản</h2>
+    <div id="reg-msg"></div>
+    <div class="form-group">
+      <label>Username</label>
+      <input id="reg-user" placeholder="Tối thiểu 3 ký tự">
+    </div>
+    <div class="form-group">
+      <label>Mật khẩu</label>
+      <input id="reg-pass" type="password" placeholder="Tối thiểu 6 ký tự">
+    </div>
+    <button class="btn btn-primary" onclick="register()">✨ Đăng ký</button>
+    <p class="link">Đã có tài khoản? <a onclick="showAuth('login')">Đăng nhập</a></p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app">
+  <div class="header">
+    <div class="brand">💰 InvestPro</div>
+    <div class="user">
+      <div class="avatar" id="avatar">?</div>
+      <span id="uname">...</span>
+      <span class="admin-badge hidden" id="adminBadge">ADMIN</span>
+      <button class="btn btn-ghost" style="width:auto;padding:8px 14px;font-size:13px" onclick="logout()">Đăng xuất</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">💵 Số dư</div><div class="stat-value" id="stat-balance">0 ₫</div></div>
+      <div class="stat-card invest"><div class="stat-label">📊 Đang đầu tư</div><div class="stat-value" id="stat-invested">0 ₫</div></div>
+      <div class="stat-card profit"><div class="stat-label">📈 Lợi nhuận</div><div class="stat-value" id="stat-profit">0 ₫</div></div>
+      <div class="stat-card active"><div class="stat-label">🔥 Gói đang chạy</div><div class="stat-value" id="stat-active">0</div></div>
+    </div>
+
+    <div class="tabs" id="mainTabs">
+      <button class="tab active" data-tab="plans" onclick="switchTab('plans')">📋 Gói đầu tư</button>
+      <button class="tab" data-tab="investments" onclick="switchTab('investments')">📊 Đầu tư của tôi</button>
+      <button class="tab" data-tab="wallet" onclick="switchTab('wallet')">💰 Ví</button>
+      <button class="tab" data-tab="history" onclick="switchTab('history')">📜 Lịch sử</button>
+      <button class="tab hidden" data-tab="admin" id="adminTab" onclick="switchTab('admin')">🛡️ Admin</button>
+    </div>
+
+    <div id="tab-plans">
+      <div class="section-title">🚀 Chọn gói đầu tư</div>
+      <div class="plans-grid" id="plans-grid"></div>
+    </div>
+
+    <div id="tab-investments" class="hidden">
+      <div class="section-title">📊 Đầu tư của tôi</div>
+      <div id="inv-list"></div>
+    </div>
+
+    <div id="tab-wallet" class="hidden">
+      <div class="section-title">💰 Nạp / Rút tiền</div>
+      <div class="card">
+        <div style="text-align:center;padding:10px 0;border-bottom:1px solid var(--border);margin-bottom:18px">
+          <div style="color:var(--muted);font-size:13px">Số dư khả dụng</div>
+          <div style="font-size:32px;font-weight:800;color:var(--success)" id="wallet-balance">0 ₫</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+          <button class="btn btn-success" onclick="openDeposit()">💰 Nạp tiền</button>
+          <button class="btn btn-danger" onclick="openWithdraw()">💸 Rút tiền</button>
+        </div>
+        <div class="section-title" style="font-size:14px">⏳ Lệnh nạp gần đây</div>
+        <div id="my-deposits"></div>
+        <div class="section-title" style="font-size:14px;margin-top:16px">⏳ Lệnh rút gần đây</div>
+        <div id="my-withdrawals"></div>
+      </div>
+    </div>
+
+    <div id="tab-history" class="hidden">
+      <div class="section-title">📜 Lịch sử giao dịch</div>
+      <div class="tx-list" id="tx-list"></div>
+    </div>
+
+    <div id="tab-admin" class="hidden">
+      <div class="section-title">🛡️ Bảng điều khiển Admin</div>
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-label">👥 Tổng user</div><div class="stat-value" id="ad-users">0</div></div>
+        <div class="stat-card invest"><div class="stat-label">⏳ Chờ nạp</div><div class="stat-value" id="ad-pending-d">0</div></div>
+        <div class="stat-card active"><div class="stat-label">⏳ Chờ rút</div><div class="stat-value" id="ad-pending-w">0</div></div>
+        <div class="stat-card profit"><div class="stat-label">💰 Tổng đã nạp</div><div class="stat-value" id="ad-total-d">0 ₫</div></div>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-ftab="deposits" onclick="switchAdmin('deposits')">💰 Lệnh nạp</button>
+        <button class="filter-tab" data-ftab="withdrawals" onclick="switchAdmin('withdrawals')">💸 Lệnh rút</button>
+      </div>
+
+      <div id="admin-deposits"></div>
+      <div id="admin-withdrawals" class="hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL NẠP ================= -->
+<div class="modal-bg" id="depositModal">
+  <div class="modal">
+    <h3>💰 Nạp tiền qua ngân hàng</h3>
+    <div id="dep-step-1">
+      <div class="form-group">
+        <label>Số tiền muốn nạp (VNĐ)</label>
+        <input id="dep-amount" type="number" placeholder="Tối thiểu 10.000" value="100000">
+      </div>
+      <div id="dep-msg"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeModal('depositModal')">Hủy</button>
+        <button class="btn btn-primary" onclick="createDeposit()">Tạo QR nạp tiền</button>
+      </div>
+    </div>
+    <div id="dep-step-2" class="hidden">
+      <p style="color:var(--muted);font-size:13px;margin-bottom:10px">
+        Quét mã QR dưới đây để chuyển khoản. Nhớ ghi đúng <b>nội dung chuyển khoản</b>.
+      </p>
+      <div class="qr-box"><img id="qr-img" src="" alt="QR"></div>
+      <div class="bank-info">
+        <div class="row"><span>Ngân hàng</span><b id="bk-bank"></b></div>
+        <div class="row"><span>Số tài khoản</span><b id="bk-acc"></b></div>
+        <div class="row"><span>Chủ tài khoản</span><b id="bk-name"></b></div>
+        <div class="row"><span>Số tiền</span><b id="bk-amount"></b></div>
+        <div class="row"><span>Nội dung CK</span><b style="color:var(--warning)" id="bk-content"></b></div>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:12px">
+        ✅ Sau khi chuyển khoản, admin sẽ xác nhận và cộng tiền vào ví của bạn.
+        Bạn có thể đóng cửa sổ này và theo dõi ở mục <b>Ví</b>.
+      </p>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="closeModal('depositModal')">Đã chuyển khoản</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL RÚT ================= -->
+<div class="modal-bg" id="withdrawModal">
+  <div class="modal">
+    <h3>💸 Yêu cầu rút tiền</h3>
+    <div class="form-group">
+      <label>Số tiền muốn rút (VNĐ)</label>
+      <input id="wd-amount" type="number" placeholder="Tối thiểu 50.000">
+    </div>
+    <div class="form-group">
+      <label>Thông tin nhận tiền (Ngân hàng + STK + Tên)</label>
+      <textarea id="wd-bank" placeholder="VD: Vietcombank - 0123456789 - NGUYEN VAN A"></textarea>
+    </div>
+    <div id="wd-msg"></div>
+    <p style="color:var(--muted);font-size:12px">
+      ⚠️ Tiền sẽ bị tạm khóa ngay khi tạo lệnh. Admin duyệt xong sẽ hoàn tất trong 1–24h.
+      Nếu bị từ chối, tiền sẽ được hoàn lại.
+    </p>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closeModal('withdrawModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="createWithdraw()">Gửi yêu cầu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL ĐẦU TƯ ================= -->
+<div class="modal-bg" id="investModal">
+  <div class="modal">
+    <h3 id="modal-title">Đầu tư</h3>
+    <div id="modal-info" style="color:var(--muted);font-size:13px;margin-bottom:16px"></div>
+    <div class="form-group">
+      <label>Số tiền đầu tư (VNĐ)</label>
+      <input id="modal-amount" type="number" placeholder="Nhập số tiền">
+    </div>
+    <div id="modal-msg"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closeModal('investModal')">Hủy</button>
+      <button class="btn btn-primary" onclick="confirmInvest()">✅ Xác nhận</button>
+    </div>
+  </div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString('vi-VN') + ' ₫';
-const show = name => ['login','register','dash'].forEach(v =>
-  $('view-' + v).classList.toggle('hidden', v !== name));
-const showMsg = (el, text, cls='success') => {
-  el.innerHTML = `<div class="msg ${cls}">${text}</div>`;
-  setTimeout(() => el.innerHTML = '', 3000);
-};
+const fmtNum = n => Number(n).toLocaleString('vi-VN');
+
+let PLANS = [];
+let currentPlan = null;
+let IS_ADMIN = false;
+
+// ============ API ============
 async function api(url, body) {
   const r = await fetch(url, {
     method: body ? 'POST' : 'GET',
@@ -91,65 +367,370 @@ async function api(url, body) {
   if (!r.ok) throw new Error(d.error || 'Lỗi server');
   return d;
 }
+function showMsg(elId, text, cls='success') {
+  const el = $(elId); if(!el) return;
+  el.innerHTML = `<div class="msg ${cls}">${text}</div>`;
+  setTimeout(() => { if(el) el.innerHTML = ''; }, 3500);
+}
 
+// ============ AUTH ============
+function showAuth(view) {
+  $('view-login').classList.toggle('hidden', view !== 'login');
+  $('view-register').classList.toggle('hidden', view !== 'register');
+}
 async function login() {
   try {
-    await api('/api/login', { username: $('login-user').value.trim(), password: $('login-pass').value });
-    initDash();
-  } catch (e) { showMsg($('login-msg'), e.message, 'error'); }
+    const d = await api('/api/login', {
+      username: $('login-user').value.trim(),
+      password: $('login-pass').value
+    });
+    await enterApp(d.is_admin);
+  } catch (e) { showMsg('login-msg', e.message, 'error'); }
 }
 async function register() {
   try {
-    await api('/api/register', { username: $('reg-user').value.trim(), password: $('reg-pass').value });
-    initDash();
-  } catch (e) { showMsg($('reg-msg'), e.message, 'error'); }
+    const d = await api('/api/register', {
+      username: $('reg-user').value.trim(),
+      password: $('reg-pass').value
+    });
+    await enterApp(d.is_admin);
+  } catch (e) { showMsg('reg-msg', e.message, 'error'); }
 }
 async function logout() {
   await api('/api/logout', {});
-  show('login');
+  location.reload();
 }
 
-async function initDash() {
+// ============ ENTER APP ============
+async function enterApp(isAdmin) {
+  IS_ADMIN = !!isAdmin;
+  $('authWrap').classList.add('hidden');
+  $('app').classList.add('active');
+  $('adminBadge').classList.toggle('hidden', !IS_ADMIN);
+  $('adminTab').classList.toggle('hidden', !IS_ADMIN);
+  await refreshMe();
+  await loadPlans();
+  switchTab('plans');
+}
+
+async function refreshMe() {
   try {
     const u = await api('/api/me');
     $('uname').textContent = u.username;
-    $('balance').textContent = fmt(u.balance);
-    await loadTx();
-    show('dash');
-  } catch { show('login'); }
-}
-async function loadTx() {
-  const rows = await api('/api/transactions');
-  const list = $('tx-list');
-  if (!rows.length) { list.innerHTML = '<p style="color:#888;text-align:center;margin-top:10px;">Chưa có giao dịch</p>'; return; }
-  list.innerHTML = rows.map(t => {
-    const sign = t.type === 'deposit' ? '+' : '-';
-    const label = t.type === 'deposit' ? 'Nạp' : 'Rút';
-    const time = new Date(t.created_at).toLocaleString('vi-VN');
-    return `<div class="tx-item ${t.type}">
-      <span>${label} • ${time}</span><span>${sign}${fmt(t.amount)}</span></div>`;
-  }).join('');
-}
-async function deposit() {
-  try {
-    const d = await api('/api/deposit', { amount: Number($('amount').value) });
-    $('balance').textContent = fmt(d.balance);
-    $('amount').value = '';
-    showMsg($('dash-msg'), 'Nạp tiền thành công!');
-    loadTx();
-  } catch (e) { showMsg($('dash-msg'), e.message, 'error'); }
-}
-async function withdraw() {
-  try {
-    const d = await api('/api/withdraw', { amount: Number($('amount').value) });
-    $('balance').textContent = fmt(d.balance);
-    $('amount').value = '';
-    showMsg($('dash-msg'), 'Rút tiền thành công!');
-    loadTx();
-  } catch (e) { showMsg($('dash-msg'), e.message, 'error'); }
+    $('avatar').textContent = u.username[0].toUpperCase();
+    $('stat-balance').textContent = fmt(u.balance);
+    $('stat-invested').textContent = fmt(u.total_invested);
+    $('stat-profit').textContent = fmt(u.total_profit);
+    $('stat-active').textContent = u.active_investments;
+    $('wallet-balance').textContent = fmt(u.balance);
+  } catch { /* ignore */ }
 }
 
-initDash();
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  ['plans','investments','wallet','history','admin'].forEach(t =>
+    $('tab-' + t).classList.toggle('hidden', t !== tab));
+  if (tab === 'investments') loadInvestments();
+  if (tab === 'wallet') { loadMyDeposits(); loadMyWithdrawals(); refreshMe(); }
+  if (tab === 'history') loadTx();
+  if (tab === 'admin') { loadAdminStats(); switchAdmin('deposits'); }
+}
+
+// ============ PLANS ============
+async function loadPlans() {
+  PLANS = await api('/api/plans');
+  $('plans-grid').innerHTML = PLANS.map(p => `
+    <div class="plan-card" onclick="openInvest('${p.id}')">
+      <div class="plan-icon">${p.icon}</div>
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-rate">${p.rate}%<small> / ngày</small></div>
+      <div class="plan-meta">
+        <div><span>Thời hạn</span><b>${p.days} ngày</b></div>
+        <div><span>Tối thiểu</span><b>${fmtNum(p.min)} ₫</b></div>
+        <div><span>Tối đa</span><b>${fmtNum(p.max)} ₫</b></div>
+        <div><span>Lợi nhuận tổng</span><b style="color:var(--success)">${(p.rate*p.days).toFixed(0)}%</b></div>
+      </div>
+      <button class="btn btn-primary">Đầu tư ngay</button>
+    </div>
+  `).join('');
+}
+
+function openInvest(planId) {
+  currentPlan = PLANS.find(p => p.id === planId);
+  if (!currentPlan) return;
+  $('modal-title').textContent = `Đầu tư gói ${currentPlan.name} ${currentPlan.icon}`;
+  $('modal-info').innerHTML = `Lãi suất <b style="color:var(--success)">${currentPlan.rate}%/ngày</b> 
+    trong <b>${currentPlan.days} ngày</b>. Số tiền từ ${fmtNum(currentPlan.min)} ₫ đến ${fmtNum(currentPlan.max)} ₫.`;
+  $('modal-amount').value = '';
+  $('modal-msg').innerHTML = '';
+  $('investModal').classList.add('active');
+}
+
+async function confirmInvest() {
+  try {
+    await api('/api/invest', {
+      planId: currentPlan.id,
+      amount: Number($('modal-amount').value)
+    });
+    closeModal('investModal');
+    await refreshMe();
+    switchTab('investments');
+  } catch (e) { showMsg('modal-msg', e.message, 'error'); }
+}
+
+// ============ INVESTMENTS ============
+async function loadInvestments() {
+  const rows = await api('/api/investments');
+  const el = $('inv-list');
+  if (!rows.length) { el.innerHTML = '<div class="empty">Chưa có khoản đầu tư nào</div>'; return; }
+  el.innerHTML = rows.map(i => {
+    const start = new Date(i.start_date);
+    const end = new Date(i.end_date);
+    const totalExpected = Number(i.amount) * (Number(i.daily_rate)/100) * Number(i.duration_days);
+    return `
+      <div class="card">
+        <div class="card-header">
+          <b>${i.plan_name}</b>
+          <span class="badge ${i.status}">${i.status === 'active' ? 'Đang chạy' : 'Hoàn thành'}</span>
+        </div>
+        <div class="info-grid">
+          <div><span>Vốn đầu tư</span><b>${fmt(i.amount)}</b></div>
+          <div><span>Lãi suất</span><b>${i.daily_rate}%/ngày</b></div>
+          <div><span>Thời hạn</span><b>${i.duration_days} ngày</b></div>
+          <div><span>Đã nhận</span><b style="color:var(--success)">${fmt(i.total_paid)}</b></div>
+          <div><span>Lợi nhuận tối đa</span><b>${fmt(totalExpected)}</b></div>
+          <div><span>Kết thúc</span><b>${end.toLocaleDateString('vi-VN')}</b></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ DEPOSIT (QR) ============
+function openDeposit() {
+  $('dep-step-1').classList.remove('hidden');
+  $('dep-step-2').classList.add('hidden');
+  $('dep-amount').value = '100000';
+  $('dep-msg').innerHTML = '';
+  $('depositModal').classList.add('active');
+}
+
+async function createDeposit() {
+  try {
+    const d = await api('/api/deposit/create', { amount: Number($('dep-amount').value) });
+    $('qr-img').src = d.qrUrl;
+    $('bk-bank').textContent = d.bank.bankId;
+    $('bk-acc').textContent = d.bank.accountNo;
+    $('bk-name').textContent = d.bank.accountName;
+    $('bk-amount').textContent = fmt(d.deposit.amount);
+    $('bk-content').textContent = d.content;
+    $('dep-step-1').classList.add('hidden');
+    $('dep-step-2').classList.remove('hidden');
+    loadMyDeposits();
+  } catch (e) { showMsg('dep-msg', e.message, 'error'); }
+}
+
+async function loadMyDeposits() {
+  try {
+    const rows = await api('/api/deposits/my');
+    const el = $('my-deposits');
+    if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:20px">Chưa có lệnh nạp</div>'; return; }
+    el.innerHTML = rows.map(d => `
+      <div class="card" style="margin-bottom:8px;padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+          <div><b>${fmt(d.amount)}</b> <span style="color:var(--muted)">• ${d.code}</span></div>
+          <span class="badge ${d.status}">${statusLabel(d.status)}</span>
+        </div>
+        <div style="color:var(--muted);font-size:11px;margin-top:4px">
+          ${new Date(d.created_at).toLocaleString('vi-VN')}
+        </div>
+      </div>
+    `).join('');
+  } catch { /* ignore */ }
+}
+
+// ============ WITHDRAW ============
+function openWithdraw() {
+  $('wd-amount').value = '';
+  $('wd-bank').value = '';
+  $('wd-msg').innerHTML = '';
+  $('withdrawModal').classList.add('active');
+}
+
+async function createWithdraw() {
+  try {
+    await api('/api/withdraw/create', {
+      amount: Number($('wd-amount').value),
+      bankInfo: $('wd-bank').value.trim()
+    });
+    closeModal('withdrawModal');
+    await refreshMe();
+    await loadMyWithdrawals();
+  } catch (e) { showMsg('wd-msg', e.message, 'error'); }
+}
+
+async function loadMyWithdrawals() {
+  try {
+    const rows = await api('/api/withdrawals/my');
+    const el = $('my-withdrawals');
+    if (!rows.length) { el.innerHTML = '<div class="empty" style="padding:20px">Chưa có lệnh rút</div>'; return; }
+    el.innerHTML = rows.map(w => `
+      <div class="card" style="margin-bottom:8px;padding:12px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+          <div><b>${fmt(w.amount)}</b> <span style="color:var(--muted)">• ${w.bank_info}</span></div>
+          <span class="badge ${w.status}">${statusLabel(w.status)}</span>
+        </div>
+        <div style="color:var(--muted);font-size:11px;margin-top:4px">
+          ${new Date(w.created_at).toLocaleString('vi-VN')}
+        </div>
+      </div>
+    `).join('');
+  } catch { /* ignore */ }
+}
+
+function statusLabel(s) {
+  return {pending:'Chờ duyệt', approved:'Đã duyệt', rejected:'Từ chối'}[s] || s;
+}
+
+// ============ HISTORY ============
+async function loadTx() {
+  const rows = await api('/api/transactions');
+  const el = $('tx-list');
+  if (!rows.length) { el.innerHTML = '<div class="empty">Chưa có giao dịch nào</div>'; return; }
+  el.innerHTML = rows.map(t => {
+    const map = {
+      deposit:      { icon:'💰', label:'Nạp tiền',      sign:'+' },
+      withdraw:     { icon:'💸', label:'Rút tiền',       sign:'-' },
+      withdraw_pending:{ icon:'⏳', label:'Chờ rút',      sign:'-' },
+      refund:       { icon:'↩️', label:'Hoàn tiền',      sign:'+' },
+      invest:       { icon:'📊', label:'Đầu tư',         sign:'-' },
+      profit:       { icon:'📈', label:'Lãi đầu tư',     sign:'+' },
+    };
+    const m = map[t.type] || {icon:'📌', label:t.type, sign:''};
+    const positive = m.sign === '+';
+    return `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-icon">${m.icon}</div>
+          <div class="tx-info">
+            <b>${m.label}${t.note ? ' • ' + t.note : ''}</b>
+            <span>${new Date(t.created_at).toLocaleString('vi-VN')}</span>
+          </div>
+        </div>
+        <div class="tx-amount ${positive?'positive':'negative'}">${m.sign}${fmt(t.amount)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ ADMIN ============
+function switchAdmin(tab) {
+  document.querySelectorAll('.filter-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.ftab === tab));
+  $('admin-deposits').classList.toggle('hidden', tab !== 'deposits');
+  $('admin-withdrawals').classList.toggle('hidden', tab !== 'withdrawals');
+  if (tab === 'deposits') loadAdminDeposits();
+  if (tab === 'withdrawals') loadAdminWithdrawals();
+}
+
+async function loadAdminStats() {
+  const s = await api('/api/admin/stats');
+  $('ad-users').textContent = s.total_users;
+  $('ad-pending-d').textContent = s.pending_deposits;
+  $('ad-pending-w').textContent = s.pending_withdrawals;
+  $('ad-total-d').textContent = fmt(s.total_deposited);
+}
+
+async function loadAdminDeposits() {
+  const rows = await api('/api/admin/deposits?status=pending');
+  const el = $('admin-deposits');
+  if (!rows.length) { el.innerHTML = '<div class="empty">Không có lệnh nạp chờ duyệt</div>'; return; }
+  el.innerHTML = rows.map(d => `
+    <div class="card">
+      <div class="card-header">
+        <b>#${d.id} • ${d.username}</b>
+        <span class="badge pending">Chờ duyệt</span>
+      </div>
+      <div class="info-grid">
+        <div><span>Số tiền</span><b style="color:var(--warning)">${fmt(d.amount)}</b></div>
+        <div><span>Mã CK</span><b>${d.code}</b></div>
+        <div><span>Thời gian</span><b>${new Date(d.created_at).toLocaleString('vi-VN')}</b></div>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-success" onclick="approveDeposit(${d.id})">✅ Duyệt & cộng tiền</button>
+        <button class="btn btn-danger" onclick="rejectDeposit(${d.id})">❌ Từ chối</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function approveDeposit(id) {
+  if (!confirm(`Xác nhận đã nhận được tiền cho lệnh #${id} và cộng vào ví user?`)) return;
+  try {
+    await api(`/api/admin/deposits/${id}/approve`, {});
+    await loadAdminDeposits();
+    await loadAdminStats();
+  } catch (e) { alert(e.message); }
+}
+async function rejectDeposit(id) {
+  if (!confirm(`Từ chối lệnh nạp #${id}?`)) return;
+  try {
+    await api(`/api/admin/deposits/${id}/reject`, {});
+    await loadAdminDeposits();
+    await loadAdminStats();
+  } catch (e) { alert(e.message); }
+}
+
+async function loadAdminWithdrawals() {
+  const rows = await api('/api/admin/withdrawals?status=pending');
+  const el = $('admin-withdrawals');
+  if (!rows.length) { el.innerHTML = '<div class="empty">Không có lệnh rút chờ duyệt</div>'; return; }
+  el.innerHTML = rows.map(w => `
+    <div class="card">
+      <div class="card-header">
+        <b>#${w.id} • ${w.username}</b>
+        <span class="badge pending">Chờ duyệt</span>
+      </div>
+      <div class="info-grid">
+        <div><span>Số tiền</span><b style="color:var(--danger)">${fmt(w.amount)}</b></div>
+        <div><span>Thông tin nhận</span><b style="font-size:13px">${w.bank_info}</b></div>
+        <div><span>Thời gian</span><b>${new Date(w.created_at).toLocaleString('vi-VN')}</b></div>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-success" onclick="approveWithdraw(${w.id})">✅ Đã chuyển tiền</button>
+        <button class="btn btn-danger" onclick="rejectWithdraw(${w.id})">❌ Từ chối & hoàn tiền</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function approveWithdraw(id) {
+  if (!confirm(`Xác nhận đã chuyển tiền cho lệnh #${id}?`)) return;
+  try {
+    await api(`/api/admin/withdrawals/${id}/approve`, {});
+    await loadAdminWithdrawals();
+    await loadAdminStats();
+  } catch (e) { alert(e.message); }
+}
+async function rejectWithdraw(id) {
+  if (!confirm(`Từ chối lệnh rút #${id}? Tiền sẽ được hoàn lại cho user.`)) return;
+  try {
+    await api(`/api/admin/withdrawals/${id}/reject`, {});
+    await loadAdminWithdrawals();
+    await loadAdminStats();
+  } catch (e) { alert(e.message); }
+}
+
+// ============ MODAL ============
+function closeModal(id) { $(id).classList.remove('active'); }
+
+// ============ INIT ============
+(async function init() {
+  try {
+    const u = await api('/api/me');
+    await enterApp(u.is_admin);
+  } catch { /* chưa đăng nhập */ }
+})();
 </script>
 </body>
 </html>
