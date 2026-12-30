@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Wallet</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+  body{background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;
+       display:flex;justify-content:center;align-items:center;padding:20px}
+  .card{background:#fff;border-radius:14px;padding:32px;width:100%;max-width:460px;
+        box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  h1,h2{color:#333;margin-bottom:20px;text-align:center}
+  input,button{width:100%;padding:12px;margin-bottom:12px;border-radius:8px;
+               border:1px solid #ddd;font-size:15px}
+  input:focus{outline:2px solid #667eea;border-color:transparent}
+  button{background:#667eea;color:#fff;border:none;cursor:pointer;font-weight:600}
+  button:hover{background:#5568d3}
+  button.withdraw{background:#e53e3e}button.withdraw:hover{background:#c53030}
+  button.secondary{background:#718096}
+  .link{text-align:center;margin-top:12px;font-size:14px}
+  .link a{color:#667eea;text-decoration:none;cursor:pointer}
+  .msg{padding:10px;border-radius:8px;margin-bottom:12px;font-size:14px}
+  .msg.error{background:#fed7d7;color:#c53030}
+  .msg.success{background:#c6f6d5;color:#276749}
+  .balance{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;
+           padding:20px;border-radius:12px;text-align:center;margin-bottom:20px}
+  .balance small{opacity:.85}
+  .balance .amount{font-size:30px;font-weight:700;margin-top:6px}
+  .tx{max-height:220px;overflow-y:auto;margin-top:16px}
+  .tx-item{display:flex;justify-content:space-between;padding:10px;
+           border-bottom:1px solid #eee;font-size:14px}
+  .tx-item.deposit span:last-child{color:#276749;font-weight:600}
+  .tx-item.withdraw span:last-child{color:#c53030;font-weight:600}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div id="view-login">
+    <h2>Đăng nhập</h2>
+    <div id="login-msg"></div>
+    <input id="login-user" placeholder="Username">
+    <input id="login-pass" type="password" placeholder="Mật khẩu">
+    <button onclick="login()">Đăng nhập</button>
+    <p class="link">Chưa có tài khoản? <a onclick="show('register')">Đăng ký</a></p>
+  </div>
+
+  <div id="view-register" class="hidden">
+    <h2>Đăng ký</h2>
+    <div id="reg-msg"></div>
+    <input id="reg-user" placeholder="Username (>= 3 ký tự)">
+    <input id="reg-pass" type="password" placeholder="Mật khẩu (>= 6 ký tự)">
+    <button onclick="register()">Đăng ký</button>
+    <p class="link">Đã có tài khoản? <a onclick="show('login')">Đăng nhập</a></p>
+  </div>
+
+  <div id="view-dash" class="hidden">
+    <h2>Xin chào, <span id="uname"></span></h2>
+    <div class="balance">
+      <small>Số dư hiện tại</small>
+      <div class="amount" id="balance">0 ₫</div>
+    </div>
+    <div id="dash-msg"></div>
+    <input id="amount" type="number" placeholder="Nhập số tiền (VNĐ)">
+    <button onclick="deposit()">💰 Nạp tiền</button>
+    <button class="withdraw" onclick="withdraw()">💸 Rút tiền</button>
+    <button class="secondary" onclick="logout()">Đăng xuất</button>
+    <div class="tx" id="tx-list"></div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('vi-VN') + ' ₫';
+const show = name => ['login','register','dash'].forEach(v =>
+  $('view-' + v).classList.toggle('hidden', v !== name));
+const showMsg = (el, text, cls='success') => {
+  el.innerHTML = `<div class="msg ${cls}">${text}</div>`;
+  setTimeout(() => el.innerHTML = '', 3000);
+};
+async function api(url, body) {
+  const r = await fetch(url, {
+    method: body ? 'POST' : 'GET',
+    headers: {'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Lỗi server');
+  return d;
+}
+
+async function login() {
+  try {
+    await api('/api/login', { username: $('login-user').value.trim(), password: $('login-pass').value });
+    initDash();
+  } catch (e) { showMsg($('login-msg'), e.message, 'error'); }
+}
+async function register() {
+  try {
+    await api('/api/register', { username: $('reg-user').value.trim(), password: $('reg-pass').value });
+    initDash();
+  } catch (e) { showMsg($('reg-msg'), e.message, 'error'); }
+}
+async function logout() {
+  await api('/api/logout', {});
+  show('login');
+}
+
+async function initDash() {
+  try {
+    const u = await api('/api/me');
+    $('uname').textContent = u.username;
+    $('balance').textContent = fmt(u.balance);
+    await loadTx();
+    show('dash');
+  } catch { show('login'); }
+}
+async function loadTx() {
+  const rows = await api('/api/transactions');
+  const list = $('tx-list');
+  if (!rows.length) { list.innerHTML = '<p style="color:#888;text-align:center;margin-top:10px;">Chưa có giao dịch</p>'; return; }
+  list.innerHTML = rows.map(t => {
+    const sign = t.type === 'deposit' ? '+' : '-';
+    const label = t.type === 'deposit' ? 'Nạp' : 'Rút';
+    const time = new Date(t.created_at).toLocaleString('vi-VN');
+    return `<div class="tx-item ${t.type}">
+      <span>${label} • ${time}</span><span>${sign}${fmt(t.amount)}</span></div>`;
+  }).join('');
+}
+async function deposit() {
+  try {
+    const d = await api('/api/deposit', { amount: Number($('amount').value) });
+    $('balance').textContent = fmt(d.balance);
+    $('amount').value = '';
+    showMsg($('dash-msg'), 'Nạp tiền thành công!');
+    loadTx();
+  } catch (e) { showMsg($('dash-msg'), e.message, 'error'); }
+}
+async function withdraw() {
+  try {
+    const d = await api('/api/withdraw', { amount: Number($('amount').value) });
+    $('balance').textContent = fmt(d.balance);
+    $('amount').value = '';
+    showMsg($('dash-msg'), 'Rút tiền thành công!');
+    loadTx();
+  } catch (e) { showMsg($('dash-msg'), e.message, 'error'); }
+}
+
+initDash();
+</script>
+</body>
+</html>
